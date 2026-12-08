@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en-ZA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RSVP | Ms V. N. Sibande's 60th Birthday</title>
+<meta property="og:title" content="RSVP: Ms V. N. Sibande's 60th Birthday">
+<meta property="og:description" content="Sunday, 13 December 2026, Witbank High Auditorium">
+<meta property="og:image" content="https://rsvp.carissaprimary.co.za/invitation.jpg">
+<link rel="stylesheet" href="style.css"></head><body><main>
+<img src="invitation.jpg" alt="Invitation to the 60th birthday celebration of Ms V. N. Sibande, Sunday 13 December 2026, Witbank High Auditorium. Theme: Springy Theme, cream white.">
+<form id="f" class="card">
+  <h1>Please RSVP</h1>
+  <p class="note">By Friday, 11 December 2026</p>
+  <label>Name and surname<input type="text" name="name" required minlength="2" maxlength="80" autocomplete="name"></label>
+  <label>Cellphone number<input type="tel" name="phone" required maxlength="20" autocomplete="tel"></label>
+  <div class="choice"><label><input type="radio" name="att" value="yes" required> Yes, I will attend</label>
+  <label><input type="radio" name="att" value="no"> Sorry, I can't make it</label></div>
+  <label id="pw">How many people, including you?<select name="party"><option value="1">1</option><option value="2">2</option></select></label>
+  <label>Birthday message (optional)<textarea name="msg" maxlength="300" rows="3"></textarea></label>
+  <button>Send RSVP</button>
+  <p id="err" class="err" role="alert"></p>
+  <p class="note">Your details are used only for planning this celebration.</p>
+</form>
+<div id="done" class="card" hidden>
+  <h2>Thank you, your RSVP is saved</h2>
+  <p class="note">One more tap: let Ms Sibande know on WhatsApp, then press send.</p>
+  <a id="wa" class="btn wa" target="_blank" rel="noopener">Send on WhatsApp</a>
+</div>
+</main><script src="config.js"></script><script>
+const f = document.getElementById("f");
+f.addEventListener("change", () => { document.getElementById("pw").hidden = f.att.value === "no"; });
+f.addEventListener("submit", async e => {
+  e.preventDefault();
+  const b = f.querySelector("button"), err = document.getElementById("err");
+  b.disabled = true; err.textContent = "";
+  const name = f.elements.name.value.trim(), yes = f.att.value === "yes", party = Number(f.party.value), msg = f.msg.value.trim();
+  try {
+    await rpc("carissa_rsvp_submit", { p_name: name, p_phone: f.phone.value, p_attending: yes, p_party: party, p_message: msg });
+    let text = "RSVP for your 60th birthday\nName: " + name + "\n" + (yes ? "I will attend (" + party + (party > 1 ? " people)" : " person)") : "Sorry, I can't make it");
+    if (msg) text += "\nMessage: " + msg;
+    document.getElementById("wa").href = "https://wa.me/27769739352?text=" + encodeURIComponent(text);
+    f.hidden = true; document.getElementById("done").hidden = false;
+  } catch (x) { err.textContent = x.message; b.disabled = false; }
+});
+</script></body></html>

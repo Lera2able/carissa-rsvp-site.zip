@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en-ZA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<title>RSVP progress</title><link rel="stylesheet" href="style.css"></head><body><main>
+<div class="card"><h1>RSVP progress</h1><p id="s" class="note">Loading...</p><div id="stats" class="stats"></div>
+<button id="r">Refresh</button></div>
+<div class="card"><h2>Responses</h2><ul id="l"></ul></div>
+</main><script src="config.js"></script><script>
+const $ = id => document.getElementById(id);
+function el(tag, text, cls) { const e = document.createElement(tag); e.textContent = text; if (cls) e.className = cls; return e; }
+async function load() {
+  $("s").textContent = "Loading...";
+  try {
+    const d = await rpc("carissa_rsvp_progress", { p_key: location.hash.slice(1) });
+    const yes = d.filter(x => x.attending);
+    $("stats").replaceChildren(...[["Responses", d.length], ["People coming", yes.reduce((a, x) => a + x.people, 0)], ["Accepted", yes.length], ["Declined", d.length - yes.length]].map(([t, n]) => {
+      const c = el("div", t, "stat"); c.prepend(el("b", n)); return c; }));
+    $("l").replaceChildren(...d.map(x => {
+      const li = el("li", "");
+      li.append(el("strong", x.name), el("div", (x.attending ? "Coming (" + x.people + ")" : "Not coming") + " · " + x.phone));
+      if (x.message) li.append(el("em", x.message));
+      return li; }));
+    $("s").textContent = d.length ? "Updated " + new Date().toLocaleString("en-ZA") : "No responses yet";
+  } catch (x) { $("s").textContent = x.message; }
+}
+$("r").onclick = load; load();
+</script></body></html>
